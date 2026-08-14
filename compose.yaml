@@ -1,0 +1,10 @@
+services:
+  reusify:
+    image: reusify
+    build:
+      context: crop-disease-diagnoser/frontend/node_modules/reusify
+      dockerfile: ./Dockerfile
+    environment:
+      NODE_ENV: production
+    ports:
+      - 3000:3000

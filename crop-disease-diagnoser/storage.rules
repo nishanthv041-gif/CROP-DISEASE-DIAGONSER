@@ -1,0 +1,35 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Check if user is operating on their own storage folder
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // Validate image format and maximum size (10MB)
+    function isValidImage() {
+      return request.resource.contentType.matches('image/(jpeg|png|webp|jpg)')
+        && request.resource.size < 10 * 1024 * 1024;
+    }
+
+    // User Leaf Images Path: users/{uid}/leaf-images/{imageId}
+    match /users/{userId}/leaf-images/{imageId} {
+      allow read: if isOwner(userId);
+      allow write: if isOwner(userId) && isValidImage();
+      allow delete: if isOwner(userId);
+    }
+    
+    // User Profile Pictures Path: users/{uid}/profile/{fileName}
+    match /users/{userId}/profile/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) && isValidImage();
+      allow delete: if isOwner(userId);
+    }
+  }
+}
